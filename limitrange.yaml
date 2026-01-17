@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: test
+spec:
+  limits:
+    - type: Container
+      default:
+        memory: 128Mi
+        cpu: 256m
+      defaultRequest:
+        memory: 64Mi
+        cpu: 128m
+      max:
+        memory: 512Mi
+        cpu: 512m
+      min:
+        memory: 64Mi
+        cpu: 128m
+      maxLimitRequestRatio:
+        memory: "2"
+        cpu: "2"
+    - type: Pod
+      max:
+        memory: 512Mi
+        cpu: 512m
+      min:
+        memory: 64Mi
+        cpu: 128m
+      maxLimitRequestRatio:
+        memory: "2"
+        cpu: "2"
+    - type: PersistentVolumeClaim
+      max:
+        storage: 2Gi
+      min:
+        storage: 512Mi
+      default:
+        storage: 1Gi
+      defaultRequest:
+        storage: 512Mi
+      maxLimitRequestRatio:
+        storage: "2"
