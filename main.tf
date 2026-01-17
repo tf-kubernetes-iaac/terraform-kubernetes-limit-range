@@ -10,11 +10,11 @@ resource "kubernetes_limit_range_v1" "this" {
       for_each = var.limits
       content {
         type                    = limit.value.type
-        max                     = try(limit.value.max, null)
-        min                     = try(limit.value.min, null)
-        default                 = try(limit.value.default, null)
-        default_request         = try(limit.value.default_request, null)
-        max_limit_request_ratio = try(limit.value.max_limit_request_ratio, null)
+        max                     = limit.value.max
+        min                     = limit.value.min
+        default                 = limit.value.default
+        default_request         = limit.value.default_request
+        max_limit_request_ratio = limit.value.max_limit_request_ratio
       }
     }
   }
