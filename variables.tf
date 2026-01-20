@@ -61,6 +61,16 @@ variable "limits" {
     error_message = "Limit type 'Pod' must have at least one of max, min, or max_limit_request_ratio specified."
   }
 
+  # validation for pod must not define default or defaultrequests
+  validation {
+    condition = alltrue([
+      for limit in var.limits : limit.type != "Pod" || (
+        limit.default == null && limit.default_request == null
+      )
+    ])
+    error_message = "Limit type 'Pod' must not define default or defaultrequests."
+  }
+
   validation {
     condition = alltrue([
       for limit in var.limits : limit.type != "PersistentVolumeClaim" || (
