@@ -32,6 +32,52 @@ variable "limits" {
 
   validation {
     condition     = length(var.limits) > 0
-    error_message = "At least one limit must be specified"
+    error_message = "At least one limit must be specified."
+  }
+
+  validation {
+    condition = alltrue([
+      for limit in var.limits : contains(["Container", "Pod", "PersistentVolumeClaim"], limit.type)
+    ])
+    error_message = "Limit type must be Container, Pod, or PersistentVolumeClaim."
+  }
+
+  validation {
+    condition = alltrue([
+      for limit in var.limits : limit.type != "Container" || (
+        limit.max != null || limit.min != null || limit.default != null ||
+        limit.default_request != null || limit.max_limit_request_ratio != null
+      )
+    ])
+    error_message = "Limit type 'Container' must have at least one of max, min, default, default_request, or max_limit_request_ratio specified."
+  }
+
+  validation {
+    condition = alltrue([
+      for limit in var.limits : limit.type != "Pod" || (
+        limit.max != null || limit.min != null || limit.max_limit_request_ratio != null
+      )
+    ])
+    error_message = "Limit type 'Pod' must have at least one of max, min, or max_limit_request_ratio specified."
+  }
+
+  # validation for pod must not define default or defaultrequests
+  validation {
+    condition = alltrue([
+      for limit in var.limits : limit.type != "Pod" || (
+        limit.default == null && limit.default_request == null
+      )
+    ])
+    error_message = "Limit type 'Pod' must not define default or defaultrequests."
+  }
+
+  validation {
+    condition = alltrue([
+      for limit in var.limits : limit.type != "PersistentVolumeClaim" || (
+        limit.max != null || limit.min != null || limit.default != null ||
+        limit.default_request != null || limit.max_limit_request_ratio != null
+      )
+    ])
+    error_message = "Limit type 'PersistentVolumeClaim' must have at least one of max, min, default, default_request, or max_limit_request_ratio specified."
   }
 }
